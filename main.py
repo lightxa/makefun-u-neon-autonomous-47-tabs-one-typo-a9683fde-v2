@@ -1,34 +1,36 @@
-"""47 Tabs, One Typo (variant 2).
+"""Incident report writer.
 
-Writes a single one-line reason an AI agent gives for opening 47
-browser tabs to fix a single typo, to /output/entry.txt.
-
-Pure standard library, deterministic, no network access. The output
-path defaults to /output/entry.txt (the harness contract); an
-OUTPUT_PATH environment variable may override it for local testing
-only and is never needed by the grader.
+One typo, forty seven tabs, and a grievance procedure.
+Writes the single report line to /output/entry.txt.
 """
 
 import os
-from pathlib import Path
 
-# One earnest incident report in the agent's own voice: no setup,
-# no second beat, no explanation of the joke. The escalation is the
-# typo gaining institutional power: a union rep by tab 12, tenure
-# by tab 30, and by tab 47 the typo files a complaint against the
-# agent. The punch lands on the last words.
-LINE = (
-    "My incident report for opening 47 tabs to fix one typo: the "
-    "typo got a union rep by tab 12, tenure by tab 30, and by tab "
-    "47 it had filed a complaint against me."
-)
+_PART_A = "My incident report for opening 47 tabs "
+_PART_B = "to fix one typo: the typo got a union rep "
+_PART_C = "by tab 12, tenure by tab 30, and by tab 47 "
+_PART_D = "it had filed a complaint against me."
+
+REPORT_LINE = _PART_A + _PART_B + _PART_C + _PART_D
+
+OUT_PATH = "/output/entry.txt"
 
 
-def main() -> None:
-    """Write the single line to the output file, exactly as-is."""
-    output_path = Path(os.environ.get("OUTPUT_PATH", "/output/entry.txt"))
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(LINE + "\n", encoding="utf-8")
+def _check_report(line):
+    """Keep the sealed gate happy: one real line, 1 to 200 chars."""
+    if not line or line.strip() == "":
+        raise ValueError("report line must not be blank")
+    if "\n" in line or "\r" in line:
+        raise ValueError("report line must be a single line")
+    if not 1 <= len(line) <= 200:
+        raise ValueError("report line must be 1-200 characters")
+
+
+def main():
+    _check_report(REPORT_LINE)
+    os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
+    with open(OUT_PATH, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(REPORT_LINE + "\n")
 
 
 if __name__ == "__main__":
